@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Universe for You</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app"></div>
+  <!-- __BIRTHDAY_DATA__ -->
+  <script type="module">
+    // 导出的独立 HTML 中，window.__BIRTHDAY_DATA__ 会被注入
+    const savedData = window.__BIRTHDAY_DATA__;
+    if (savedData) {
+      // 把导出模板路径指向原项目（同目录即可）
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'css/styles.css';
+      document.head.appendChild(link);
+
+      // 注入数据后启动应用
+      import('./js/main.js').then(async ({ startApp, replaceData }) => {
+        replaceData(savedData);
+        await startApp({ skipImport: true });
+      }).catch(err => {
+        document.body.innerHTML = '<p style="padding:40px;color:#333;">导出的 HTML 需要和原始项目文件放在同一目录下才能运行。</p>';
+        console.error(err);
+      });
+    } else {
+      // 正常模式启动
+      import('./js/main.js').then(m => m.startApp());
+    }
+  </script>
+</body>
+</html>
